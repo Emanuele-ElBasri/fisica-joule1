@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Effetto Joule</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Courier Prime','Courier New',monospace;
+  background:
+    radial-gradient(circle at 15% 20%,rgba(101,67,33,.15) 0%,transparent 40%),
+    radial-gradient(circle at 85% 80%,rgba(101,67,33,.12) 0%,transparent 40%),
+    radial-gradient(circle at 50% 50%,rgba(139,90,43,.05) 0%,transparent 60%),
+    linear-gradient(135deg,#f4e4c1 0%,#e8d4b0 25%,#d9bc8c 50%,#e8d4b0 75%,#f4e4c1 100%);
+  min-height:100vh;
+  padding:20px;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(101,67,33,.03) 1px,rgba(101,67,33,.03) 2px),
+    repeating-linear-gradient(90deg,transparent,transparent 1px,rgba(101,67,33,.02) 1px,rgba(101,67,33,.02) 2px);
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:
+    radial-gradient(ellipse at 10% 15%,rgba(139,90,43,.08) 0%,transparent 30%),
+    radial-gradient(ellipse at 90% 85%,rgba(160,120,70,.06) 0%,transparent 25%),
+    radial-gradient(ellipse at 30% 70%,rgba(139,90,43,.05) 0%,transparent 20%),
+    radial-gradient(ellipse at 70% 30%,rgba(160,120,70,.07) 0%,transparent 25%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── INGRANAGGI ── */
+.gear{position:fixed;color:rgba(139,90,43,.15);font-size:120px;
+  animation:rotate 20s linear infinite;pointer-events:none;z-index:0;}
+.gear1{top:5%;left:3%;animation-duration:25s}
+.gear2{top:60%;right:5%;font-size:150px;animation-duration:30s;animation-direction:reverse}
+.gear3{bottom:10%;left:8%;font-size:90px;animation-duration:20s;animation-direction:reverse}
+.gear4{top:30%;right:15%;font-size:70px;animation-duration:18s}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── CONTAINER ── */
+.container{
+  max-width:900px;margin:20px auto;
+  background:linear-gradient(135deg,rgba(232,212,176,.97),rgba(217,188,140,.97));
+  border:6px solid #8b5a2b;
+  box-shadow:0 0 0 2px #654321,0 0 0 4px #8b5a2b,
+    0 20px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2),
+    inset 0 0 100px rgba(139,90,43,.08);
+  padding:40px 36px 32px;
+  position:relative;z-index:1;
+}
+
+.rivet{position:absolute;width:16px;height:16px;
+  background:radial-gradient(circle,#8b6914 0%,#5d4610 100%);
+  border-radius:50%;border:2px solid #654321;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.3);}
+.rivet::before,.rivet::after{content:'';position:absolute;top:50%;left:50%;
+  width:6px;height:2px;background:#654321;}
+.rivet::before{transform:translate(-50%,-50%)}
+.rivet::after{transform:translate(-50%,-50%) rotate(90deg)}
+.rivet-tl{top:18px;left:18px}.rivet-tr{top:18px;right:18px}
+.rivet-bl{bottom:18px;left:18px}.rivet-br{bottom:18px;right:18px}
+
+.metal-strip{position:absolute;
+  background:linear-gradient(90deg,#8b6914,#b8860b 50%,#8b6914);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5);}
+.metal-strip-top{top:0;left:0;right:0;height:6px}
+.metal-strip-bottom{bottom:0;left:0;right:0;height:6px}
+
+/* ── HEADER ── */
+header{text-align:center;margin-bottom:24px;padding-bottom:20px;
+  border-bottom:4px solid #8b5a2b;box-shadow:0 2px 0 rgba(139,90,43,.3);}
+h1{font-family:'IM Fell English',serif;font-size:2.2em;color:#4a3020;
+  margin-bottom:6px;font-style:italic;letter-spacing:2px;
+  text-shadow:2px 2px 4px rgba(0,0,0,.2);}
+h1::before{content:'🔥 ';font-style:normal}
+h1::after{content:' 🔥';font-style:normal}
+.subtitle{font-size:.95em;color:#6d4a2a;font-style:italic}
+
+/* ── FORMULE BOX ── */
+.formule{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;
+  margin-bottom:22px;
+}
+.formula-card{
+  background:rgba(139,90,43,.1);border:2px solid #8b5a2b;border-radius:6px;
+  padding:10px 12px;text-align:center;
+}
+.formula-card .f-title{font-family:'Special Elite',monospace;font-size:10px;
+  letter-spacing:1px;color:#8b5a2b;text-transform:uppercase;display:block;margin-bottom:4px}
+.formula-card .f-eq{font-family:'Courier Prime',monospace;font-size:1.15em;
+  color:#4a3020;font-weight:bold}
+
+/* ── LAYOUT PRINCIPALE ── */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+
+/* ── SEZIONE ── */
+.section{
+  background:linear-gradient(135deg,rgba(255,248,230,.65),rgba(245,235,210,.65));
+  border:4px solid #8b5a2b;border-radius:8px;padding:18px 20px;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.1),0 4px 15px rgba(0,0,0,.15);
+}
+
+.sec-title{font-family:'IM Fell English',serif;font-size:1.1em;color:#4a3020;
+  margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid rgba(139,90,43,.3);
+  font-style:italic;}
+
+/* ── BADGE ── */
+.badge-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.badge{background:#654321;color:#f4e4c1;
+  font-family:'Courier Prime',monospace;font-size:10px;
+  padding:3px 10px;border-radius:2px;letter-spacing:1px;
+  text-transform:uppercase;font-weight:bold;}
+.badge.sc{background:#8b6914}
+
+/* ── DOMANDA ── */
+.question-text{font-family:'IM Fell English',serif;font-size:1.05em;
+  color:#4a3020;line-height:1.6;margin-bottom:14px;}
+
+/* ── DATI NOTI ── */
+.known-data{background:rgba(139,90,43,.08);border-left:4px solid #8b5a2b;
+  padding:9px 13px;margin-bottom:14px;
+  font-family:'Courier Prime',monospace;font-size:12.5px;color:#4a3020;
+  line-height:1.9;border-radius:0 4px 4px 0;}
+.kd-title{font-family:'Special Elite',monospace;font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:#8b5a2b;display:block;margin-bottom:3px;}
+
+/* ── INPUT ── */
+.input-row{display:flex;align-items:center;gap:8px;margin-bottom:13px;flex-wrap:wrap}
+.input-label{font-family:'IM Fell English',serif;font-size:1em;color:#4a3020;white-space:nowrap}
+.answer-input{width:110px;padding:8px 10px;
+  border:3px solid #8b5a2b;background:rgba(244,228,193,.85);
+  font-family:'Courier Prime',monospace;font-size:15px;color:#4a3020;
+  border-radius:3px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.answer-input:focus{border-color:#654321;box-shadow:0 0 0 3px rgba(139,90,43,.25)}
+.unit-label{font-family:'Courier Prime',monospace;font-size:14px;color:#6d4a2a;font-weight:bold}
+
+/* ── PULSANTI ── */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button.btn{padding:9px 18px;border:3px solid #654321;
+  font-family:'Special Elite',monospace;font-size:12px;
+  cursor:pointer;border-radius:3px;transition:all .2s;letter-spacing:.5px;}
+button.btn-p{background:linear-gradient(135deg,#8b5a2b,#654321);color:#f4e4c1;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);}
+button.btn-p:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(0,0,0,.35)}
+button.btn-p:active{transform:translateY(0)}
+button.btn-s{background:rgba(255,248,230,.6);color:#4a3020;border-color:#a0774a}
+button.btn-s:hover{background:rgba(139,90,43,.15);transform:translateY(-2px)}
+
+/* ── FEEDBACK ── */
+.feedback{margin-top:12px;padding:12px 16px;border-radius:5px;
+  font-family:'IM Fell English',serif;font-size:.98em;line-height:1.6;
+  display:none;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.feedback.correct{display:block;background:rgba(76,175,80,.15);border:2px solid #4caf50;color:#2e7d32}
+.feedback.wrong{display:block;background:rgba(244,67,54,.12);border:2px solid #f44336;color:#c62828}
+.feedback.neutral{display:block;background:rgba(139,90,43,.1);border:2px solid #8b5a2b;color:#4a3020}
+.sol-steps{margin-top:8px;font-family:'Courier Prime',monospace;font-size:.86em;color:#4a3020;
+  background:rgba(139,90,43,.1);padding:7px 11px;border-radius:4px;line-height:2;
+  border-left:3px solid #8b5a2b;}
+
+/* ── VISUALIZZATORE ── */
+.viz-section{grid-column:1/-1}
+
+.viz-wrap{
+  display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;
+}
+
+/* Pannello controllo slider */
+.slider-panel{flex:1;min-width:200px}
+.slider-group{margin-bottom:14px}
+.slider-label{font-family:'Special Elite',monospace;font-size:11px;
+  color:#6d4a2a;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px}
+.slider-val{font-family:'Courier Prime',monospace;font-size:14px;color:#4a3020;font-weight:bold}
+
+input[type="range"]{
+  width:100%;height:8px;
+  background:linear-gradient(90deg,#d9bc8c,#b8860b);
+  border-radius:5px;outline:none;
+  border:1px solid #8b5a2b;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3);
+  cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:20px;height:20px;
+  background:radial-gradient(circle,#8b6914 0%,#5d4610 100%);
+  border:2px solid #654321;border-radius:50%;
+  cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.4);
+}
+input[type="range"]::-moz-range-thumb{
+  width:20px;height:20px;
+  background:radial-gradient(circle,#8b6914 0%,#5d4610 100%);
+  border:2px solid #654321;border-radius:50%;
+  cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.4);
+}
+
+/* Canvas resistore animato */
+.canvas-panel{flex:0 0 auto;text-align:center}
+#jouleCanvas{
+  border:2px solid #a0774a;border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,250,240,.9),rgba(250,240,220,.9));
+  display:block;
+}
+.canvas-label{font-family:'Courier Prime',monospace;font-size:11px;
+  color:#6d4a2a;margin-top:6px;text-align:center}
+
+/* Display valori calcolati */
+.calc-display{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;
+}
+.calc-card{background:rgba(139,90,43,.08);border:2px solid #a0774a;border-radius:5px;
+  padding:9px 12px;text-align:center;}
+.calc-card .cc-label{font-family:'Special Elite',monospace;font-size:10px;
+  letter-spacing:1px;color:#8b5a2b;text-transform:uppercase;display:block;margin-bottom:2px}
+.calc-card .cc-value{font-family:'Courier Prime',monospace;font-size:1.3em;
+  color:#4a3020;font-weight:bold}
+
+/* ── PUNTEGGIO ── */
+.score-bar{display:flex;justify-content:space-between;align-items:center;
+  margin-top:18px;padding-top:13px;border-top:2px solid rgba(139,90,43,.3);
+  font-family:'Courier Prime',monospace;font-size:13px;color:#6d4a2a;}
+.score-bar strong{color:#654321;font-size:18px}
+.streak{color:#8b5a2b;font-family:'Special Elite',monospace;font-size:12px}
+
+@media(max-width:650px){
+  .main-grid{grid-template-columns:1fr}
+  .formule{grid-template-columns:1fr}
+  .viz-wrap{flex-direction:column}
+  h1{font-size:1.6em}
+}
+</style>
+</head>
+<body>
+
+<div class="gear gear1">⚙</div>
+<div class="gear gear2">⚙</div>
+<div class="gear gear3">⚙</div>
+<div class="gear gear4">⚙</div>
+
+<div class="container">
+  <div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div>
+  <div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+  <div class="metal-strip metal-strip-top"></div>
+  <div class="metal-strip metal-strip-bottom"></div>
+
+  <header>
+    <h1>L'Effetto Joule</h1>
+    <div class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</div>
+  </header>
+
+  <!-- FORMULE DI RIFERIMENTO -->
+  <div class="formule">
+    <div class="formula-card">
+      <span class="f-title">Calore prodotto</span>
+      <span class="f-eq">Q = V · I · t</span>
+    </div>
+    <div class="formula-card">
+      <span class="f-title">Potenza dissipata</span>
+      <span class="f-eq">P = V · I = R · I²</span>
+    </div>
+    <div class="formula-card">
+      <span class="f-title">Legge di Ohm</span>
+      <span class="f-eq">V = R · I</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- ── ESERCIZIO ── -->
+    <div class="section">
+      <div class="badge-row">
+        <span class="badge" id="badge-tipo">—</span>
+        <span class="badge sc" id="badge-sc">—</span>
+      </div>
+      <p class="question-text" id="question-text">Caricamento…</p>
+
+      <div class="known-data" id="known-data">
+        <span class="kd-title">Dati noti</span>
+        <span id="kd-text"></span>
+      </div>
+
+      <div class="input-row">
+        <span class="input-label" id="input-label">Risposta:</span>
+        <input type="number" step="any" class="answer-input" id="answer-input"
+          placeholder="0" onkeydown="if(event.key==='Enter')checkAnswer()">
+        <span class="unit-label" id="unit-label">J</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-p" onclick="checkAnswer()">✔ Verifica</button>
+        <button class="btn btn-p" onclick="newExercise()">⚡ Nuovo esercizio</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- ── SIMULATORE ── -->
+    <div class="section">
+      <div class="sec-title">⚗ Laboratorio virtuale
+        <span style="font-family:'Courier Prime',monospace;font-size:.78em;color:#8b5a2b;font-style:normal"> — valori dello scenario attivo preimpostati</span>
+      </div>
+
+      <div class="viz-wrap">
+        <div class="slider-panel">
+          <div class="slider-group">
+            <span class="slider-label">Resistenza (R) — <span class="slider-val" id="sv-R">10 Ω</span></span>
+            <input type="range" id="sl-R" min="1" max="100" value="10" oninput="updateViz()">
+          </div>
+          <div class="slider-group">
+            <span class="slider-label">Corrente (I) — <span class="slider-val" id="sv-I">2 A</span></span>
+            <input type="range" id="sl-I" min="1" max="20" value="2" step="0.5" oninput="updateViz()">
+          </div>
+          <div class="slider-group">
+            <span class="slider-label">Tempo (t) — <span class="slider-val" id="sv-t">60 s</span></span>
+            <input type="range" id="sl-t" min="10" max="3600" value="60" step="10" oninput="updateViz()">
+          </div>
+
+          <div class="calc-display">
+            <div class="calc-card">
+              <span class="cc-label">Potenza P</span>
+              <span class="cc-value" id="disp-P">— W</span>
+            </div>
+            <div class="calc-card">
+              <span class="cc-label">Tensione V</span>
+              <span class="cc-value" id="disp-V">— V</span>
+            </div>
+            <div class="calc-card" style="grid-column:1/-1">
+              <span class="cc-label">Calore Q</span>
+              <span class="cc-value" id="disp-Q">— J</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-panel">
+          <canvas id="jouleCanvas" width="180" height="200"></canvas>
+          <div class="canvas-label" id="canvas-label">Variare i parametri →</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- PUNTEGGIO -->
+  <div class="score-bar">
+    <div>Corrette: <strong id="sc-ok">0</strong> &nbsp;|&nbsp; Totale: <strong id="sc-tot">0</strong></div>
+    <div class="streak" id="streak"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   SCENARI REALISTICI
+   Ogni scenario: nome, apparecchio reale, R(Ω), I(A), t(s)
+   V e P calcolati, Q = P*t
+═══════════════════════════════════════════════════════════════════════ */
+const SCENARI = [
+  { label:"Ferro da stiro",    icon:"👔", R:48,   I:5,    t:600  },
+  { label:"Asciugacapelli",    icon:"💨", R:53,   I:4,    t:180  },
+  { label:"Tostapane",         icon:"🍞", R:28.75,I:8,    t:90   },
+  { label:"Lampadina LED",     icon:"💡", R:2645, I:0.087,t:3600 },
+  { label:"Stufa elettrica",   icon:"🔥", R:26.45,I:8.7,  t:1800 },
+  { label:"Caricabatterie USB",icon:"📱", R:46,   I:1,    t:3600 },
+  { label:"Bollitore elettrico",icon:"🫖",R:28.75,I:8,    t:240  },
+  { label:"Lavatrice (riscalda)",icon:"🫧",R:52.9, I:4.35, t:1200 },
+  { label:"Forno elettrico",   icon:"🍕", R:23.5, I:9.8,  t:2700 },
+  { label:"Saldatrice",        icon:"⚡", R:4,    I:50,   t:120  },
+  { label:"Lampada alogena",   icon:"🔆", R:529,  I:0.435,t:3600 },
+  { label:"Fusibile",          icon:"🛡", R:0.1,  I:16,   t:0.01 },
+];
+
+/* Tipi di domanda */
+// calc_Q  → dato V,I,t → trova Q          (usa Q=V·I·t)
+// calc_P  → dato R,I   → trova P          (usa P=R·I²)
+// calc_Q2 → dato R,I,t → trova Q          (usa Q=R·I²·t)
+// calc_I  → dato P,R   → trova I          (usa I=√(P/R))
+// calc_V  → dato P,I   → trova V          (usa V=P/I)
+// calc_t  → dato Q,P   → trova t          (usa t=Q/P)
+const QTIPI = ['calc_Q','calc_P','calc_Q2','calc_I','calc_V','calc_t'];
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STATO
+═══════════════════════════════════════════════════════════════════════ */
+let exercise=null, answered=false, scoreOk=0, scoreTot=0, streak=0;
+const r2=v=>Math.round(v*100)/100;
+const r0=v=>Math.round(v);
+const fmt=v=>{
+  if(v==null||isNaN(v))return'?';
+  if(Math.abs(v)>=1000) return r0(v).toLocaleString('it-IT');
+  const r=r2(v);
+  return r%1===0?String(r):r.toFixed(2);
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ═══════════════════════════════════════════════════════════════════════
+   GENERA ESERCIZIO
+═══════════════════════════════════════════════════════════════════════ */
+function newExercise(){
+  answered=false;
+
+  const sc = pick(SCENARI);
+  const qt = pick(QTIPI);
+
+  // Valori derivati (sempre in unità SI)
+  const V = r2(sc.R * sc.I);
+  const P = r2(sc.R * sc.I * sc.I);
+  const Q = r2(P * sc.t);   // in Joule
+
+  // ── FORMATO TEMPO ──
+  // Il tempo viene presentato in un'unità "umana" se è in minuti/ore,
+  // ma la risposta attesa (quando si chiede t) rimane in SECONDI.
+  // Lo studente deve convertire.
+  let tDisplay, tNote='';
+  if(sc.t>=3600 && sc.t%3600===0){
+    tDisplay=`${sc.t/3600} h`;
+    tNote=' (attenzione: converti in secondi!)';
+  } else if(sc.t>=60 && sc.t%60===0){
+    tDisplay=`${sc.t/60} min`;
+    tNote=' (attenzione: converti in secondi!)';
+  } else {
+    tDisplay=`${sc.t} s`;
+  }
+
+  // ── FORMATO Q ──
+  // Se Q≥10000 J, lo chiediamo in kJ → risposta attesa = Q/1000
+  const useKJ = Q>=10000;
+  const answerQ  = useKJ ? r2(Q/1000) : Q;
+  const unitQ    = useKJ ? 'kJ' : 'J';
+  const noteKJ   = useKJ ? ' (esprimi la risposta in kJ)' : '';
+
+  let qText, answer, unit, label, knownLines, steps;
+
+  if(qt==='calc_Q'){
+    // Dato V, I, t → Q.  Il tempo è presentato in unità umana, lo studente converte.
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: tensione <strong>${fmt(V)} V</strong>, corrente <strong>${fmt(sc.I)} A</strong>, funziona per <strong>${tDisplay}</strong>${tNote}. Calcola il <strong>calore prodotto Q</strong>${noteKJ}.`;
+    answer=answerQ; unit=unitQ; label='Q =';
+    knownLines=`V = ${fmt(V)} V  |  I = ${fmt(sc.I)} A  |  t = ${tDisplay}`;
+    steps=useKJ?[
+      `Prima converti: t = ${tDisplay} = ${sc.t} s`,
+      `Q = V · I · t = ${fmt(V)} × ${fmt(sc.I)} × ${sc.t} = ${fmt(Q)} J`,
+      `In kJ: Q = ${fmt(Q)} ÷ 1000 = ${fmt(answerQ)} kJ`
+    ]:[
+      `Prima converti il tempo se necessario: t = ${sc.t} s`,
+      `Q = V · I · t = ${fmt(V)} × ${fmt(sc.I)} × ${sc.t} = ${fmt(Q)} J`
+    ];
+  } else if(qt==='calc_P'){
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: resistenza interna <strong>${fmt(sc.R)} Ω</strong>, corrente <strong>${fmt(sc.I)} A</strong>. Calcola la <strong>potenza dissipata P</strong>.`;
+    answer=P; unit='W'; label='P =';
+    knownLines=`R = ${fmt(sc.R)} Ω  |  I = ${fmt(sc.I)} A`;
+    steps=[
+      `P = R · I²`,
+      `P = ${fmt(sc.R)} × (${fmt(sc.I)})² = ${fmt(sc.R)} × ${fmt(r2(sc.I*sc.I))} = ${fmt(P)} W`
+    ];
+  } else if(qt==='calc_Q2'){
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: resistenza <strong>${fmt(sc.R)} Ω</strong>, corrente <strong>${fmt(sc.I)} A</strong>, in funzione per <strong>${tDisplay}</strong>${tNote}. Calcola il <strong>calore Q</strong>${noteKJ}.`;
+    answer=answerQ; unit=unitQ; label='Q =';
+    knownLines=`R = ${fmt(sc.R)} Ω  |  I = ${fmt(sc.I)} A  |  t = ${tDisplay}`;
+    steps=useKJ?[
+      `Converti: t = ${tDisplay} = ${sc.t} s`,
+      `P = R · I² = ${fmt(sc.R)} × ${fmt(r2(sc.I*sc.I))} = ${fmt(P)} W`,
+      `Q = P · t = ${fmt(P)} × ${sc.t} = ${fmt(Q)} J = ${fmt(answerQ)} kJ`
+    ]:[
+      `Converti il tempo: t = ${sc.t} s`,
+      `P = R · I² = ${fmt(sc.R)} × ${fmt(r2(sc.I*sc.I))} = ${fmt(P)} W`,
+      `Q = P · t = ${fmt(P)} × ${sc.t} = ${fmt(Q)} J`
+    ];
+  } else if(qt==='calc_I'){
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: potenza dissipata <strong>${fmt(P)} W</strong>, resistenza <strong>${fmt(sc.R)} Ω</strong>. Calcola la <strong>corrente I</strong>.`;
+    answer=sc.I; unit='A'; label='I =';
+    knownLines=`P = ${fmt(P)} W  |  R = ${fmt(sc.R)} Ω`;
+    steps=[
+      `P = R · I²  →  I² = P / R = ${fmt(P)} / ${fmt(sc.R)} = ${fmt(r2(P/sc.R))}`,
+      `I = √${fmt(r2(P/sc.R))} = ${fmt(sc.I)} A`
+    ];
+  } else if(qt==='calc_V'){
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: potenza dissipata <strong>${fmt(P)} W</strong>, corrente <strong>${fmt(sc.I)} A</strong>. Calcola la <strong>tensione V</strong>.`;
+    answer=V; unit='V'; label='V =';
+    knownLines=`P = ${fmt(P)} W  |  I = ${fmt(sc.I)} A`;
+    steps=[
+      `P = V · I  →  V = P / I`,
+      `V = ${fmt(P)} / ${fmt(sc.I)} = ${fmt(V)} V`
+    ];
+  } else { // calc_t
+    // Il tempo viene chiesto in secondi, ma Q può essere in kJ → lo studente converte
+    const useKJt = Q>=10000;
+    const qDisplayed = useKJt ? `${fmt(Q/1000)} kJ` : `${fmt(Q)} J`;
+    const noteQt = useKJt ? ' (attenzione: converti Q in joule!)' : '';
+    qText=`<strong>${sc.icon} ${sc.label}</strong>: potenza <strong>${fmt(P)} W</strong>. Per produrre <strong>${qDisplayed}</strong> di calore${noteQt}, per quanto tempo deve funzionare?`;
+    answer=sc.t; unit='s'; label='t =';
+    knownLines=`P = ${fmt(P)} W  |  Q = ${qDisplayed}`;
+    steps=useKJt?[
+      `Converti Q: ${qDisplayed} = ${fmt(Q)} J`,
+      `t = Q / P = ${fmt(Q)} / ${fmt(P)} = ${fmt(sc.t)} s`
+    ]:[
+      `t = Q / P = ${fmt(Q)} / ${fmt(P)} = ${fmt(sc.t)} s`
+    ];
+  }
+
+  exercise={sc,qt,V,P,Q,answer,unit,label,steps};
+
+  // Badge
+  const tipoLbl={
+    calc_Q:'CALCOLA Q (V,I,t)',calc_Q2:'CALCOLA Q (R,I,t)',
+    calc_P:'CALCOLA P',calc_I:'TROVA CORRENTE',
+    calc_V:'TROVA TENSIONE',calc_t:'TROVA TEMPO'
+  };
+  document.getElementById('badge-tipo').textContent  = tipoLbl[qt];
+  document.getElementById('badge-sc').textContent    = sc.label.toUpperCase();
+  document.getElementById('question-text').innerHTML = qText;
+  document.getElementById('kd-text').textContent     = knownLines;
+  document.getElementById('input-label').textContent = label;
+  document.getElementById('unit-label').textContent  = unit;
+
+  const inp=document.getElementById('answer-input');
+  inp.value=''; inp.disabled=false;
+  resetFB();
+  scoreTot++;
+  document.getElementById('sc-tot').textContent=scoreTot;
+  setTimeout(()=>inp.focus(),80);
+
+  // ── COLLEGA IL LABORATORIO ALLO SCENARIO ──
+  // Imposta gli slider sui valori reali dello scenario
+  // così il laboratorio mostra subito il comportamento dell'apparecchio
+  const slR=document.getElementById('sl-R');
+  const slI=document.getElementById('sl-I');
+  const slT=document.getElementById('sl-t');
+
+  // R: clamp al range slider [1,100] — se fuori range usa il limite
+  slR.value = Math.min(100, Math.max(1, sc.R));
+  // I: clamp al range slider [1,20] — step 0.5
+  slI.value = Math.min(20,  Math.max(1, sc.I));
+  // t: clamp al range slider [10,3600]
+  slT.value = Math.min(3600,Math.max(10, sc.t));
+
+  updateViz();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   VERIFICA
+═══════════════════════════════════════════════════════════════════════ */
+function checkAnswer(){
+  if(!exercise||answered)return;
+  const v=parseFloat(document.getElementById('answer-input').value);
+  if(isNaN(v)){showFB(false,'⚠ Inserisci un valore numerico.',[]);return;}
+  const correct=exercise.answer;
+  const tol=Math.max(Math.abs(correct)*0.02, 0.05);
+  const ok=Math.abs(v-correct)<=tol;
+  answered=true;
+  document.getElementById('answer-input').disabled=true;
+  if(ok){
+    scoreOk++; streak++;
+    document.getElementById('sc-ok').textContent=scoreOk;
+    document.getElementById('streak').textContent=streak>=3?`🔥 Serie di ${streak}!`:'';
+    showFB(true,`✔ Esatto! ${fmt(correct)} ${exercise.unit}.`,exercise.steps);
+  } else {
+    streak=0; document.getElementById('streak').textContent='';
+    showFB(false,`✘ Non corretto. La risposta è <strong>${fmt(correct)} ${exercise.unit}</strong>.`,exercise.steps);
+  }
+}
+
+function showFB(ok,msg,steps){
+  const fb=document.getElementById('feedback');
+  fb.className='feedback '+(ok===true?'correct':ok===false?'wrong':'neutral');
+  fb.innerHTML=msg+(steps&&steps.length?
+    `<div class="sol-steps">${steps.map((s,i)=>`${i+1}. ${s}`).join('<br>')}</div>`:'');
+}
+function resetFB(){
+  const fb=document.getElementById('feedback');
+  fb.className='feedback'; fb.innerHTML='';
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SIMULATORE VISIVO — Canvas animato
+═══════════════════════════════════════════════════════════════════════ */
+const canvas=document.getElementById('jouleCanvas');
+const ctx=canvas.getContext('2d');
+let animFrame=null, heatLevel=0, targetHeat=0;
+
+function updateViz(){
+  const R=parseFloat(document.getElementById('sl-R').value);
+  const I=parseFloat(document.getElementById('sl-I').value);
+  const t=parseFloat(document.getElementById('sl-t').value);
+
+  document.getElementById('sv-R').textContent=R+' Ω';
+  document.getElementById('sv-I').textContent=I+' A';
+  const fmtT2=t=>t>=3600?`${(t/3600).toFixed(1)} h`:t>=60?`${(t/60).toFixed(0)} min`:`${t} s`;
+  document.getElementById('sv-t').textContent=fmtT2(t);
+
+  const V2=r2(R*I);
+  const P2=r2(R*I*I);
+  const Q2=r2(P2*t);
+
+  document.getElementById('disp-P').textContent=fmt(P2)+' W';
+  document.getElementById('disp-V').textContent=fmt(V2)+' V';
+  document.getElementById('disp-Q').textContent=Q2>=1e6?`${(Q2/1e6).toFixed(2)} MJ`:Q2>=1000?`${(Q2/1000).toFixed(2)} kJ`:`${fmt(Q2)} J`;
+
+  // Livello di calore normalizzato (0–1) basato su P
+  // P va da 1 (R=1,I=1) a 40000 (R=100,I=20)
+  // Scala logaritmica per renderlo percettibile
+  const pMin=1, pMax=40000;
+  targetHeat=Math.min(1, Math.log10(P2/pMin)/Math.log10(pMax/pMin));
+
+  const desc=['freddo ❄','tiepido','caldo','molto caldo','incandescente 🔴'];
+  const idx=Math.min(4,Math.floor(targetHeat*5));
+  document.getElementById('canvas-label').textContent=`Calore: ${desc[idx]}`;
+
+  if(!animFrame) animLoop();
+}
+
+function animLoop(){
+  // Interpolazione graduale del calore
+  heatLevel += (targetHeat-heatLevel)*0.08;
+  drawResistor(heatLevel);
+  animFrame=requestAnimationFrame(animLoop);
+  if(Math.abs(heatLevel-targetHeat)<0.001){
+    cancelAnimationFrame(animFrame); animFrame=null;
+    heatLevel=targetHeat;
+    drawResistor(heatLevel);
+  }
+}
+
+function drawResistor(heat){
+  const W=180, H=200;
+  ctx.clearRect(0,0,W,H);
+
+  // Sfondo
+  ctx.fillStyle='rgba(255,250,240,.9)';
+  ctx.fillRect(0,0,W,H);
+
+  // Colore resistore interpolato: freddo=#8b5a2b → arancione → rosso vivo → bianco caldo
+  // heat 0→1 : marrone → arancione → rosso → giallo-bianco
+  function heatColor(h){
+    if(h<0.33){
+      const t=h/0.33;
+      return lerpColor([139,90,43],[200,80,20],t);
+    } else if(h<0.66){
+      const t=(h-0.33)/0.33;
+      return lerpColor([200,80,20],[220,40,10],t);
+    } else {
+      const t=(h-0.66)/0.34;
+      return lerpColor([220,40,10],[255,220,100],t);
+    }
+  }
+  function lerpColor(a,b,t){
+    return a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  }
+
+  const [r,g,b]=heatColor(heat);
+  const resColor=`rgb(${r},${g},${b})`;
+
+  // Bagliore (glow) attorno al resistore proporzionale al calore
+  if(heat>0.1){
+    const glowR=heat*60;
+    const grd=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,glowR);
+    grd.addColorStop(0,`rgba(${r},${Math.min(255,g+40)},0,${heat*0.45})`);
+    grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  // Fili di collegamento
+  ctx.strokeStyle='#4a3020';
+  ctx.lineWidth=3;
+  ctx.lineCap='round';
+  // filo sx
+  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W/2-55,H/2); ctx.stroke();
+  // filo dx
+  ctx.beginPath(); ctx.moveTo(W/2+55,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+
+  // Corpo resistore (rettangolo)
+  const rx=W/2-50, ry=H/2-22, rw=100, rh=44;
+  ctx.fillStyle=resColor;
+  ctx.strokeStyle=`rgba(${Math.max(0,r-40)},${Math.max(0,g-40)},${Math.max(0,b-40)},1)`;
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.roundRect(rx,ry,rw,rh,6);
+  ctx.fill(); ctx.stroke();
+
+  // Zig-zag interno (simbolo resistore)
+  const steps=8, zx=rx+12, zw=rw-24, zy=H/2, zh=12;
+  ctx.strokeStyle=`rgba(${Math.max(0,r-60)},${Math.max(0,g-20)},${Math.max(0,b-20)},.8)`;
+  ctx.lineWidth=2; ctx.lineJoin='round';
+  ctx.beginPath();
+  for(let i=0;i<=steps;i++){
+    const px=zx+i*(zw/steps);
+    const py=i===0||i===steps?zy:zy+(i%2===0?-zh:zh);
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // Faville/scintille se molto caldo
+  if(heat>0.65){
+    const numSpark=Math.floor(heat*8);
+    ctx.fillStyle=`rgba(255,240,80,${heat*0.9})`;
+    for(let i=0;i<numSpark;i++){
+      const sx=rx+20+Math.random()*(rw-40);
+      const sy=ry-5-Math.random()*20;
+      const sr=1+Math.random()*2;
+      ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  // Etichetta P in basso
+  const R2=parseFloat(document.getElementById('sl-R').value);
+  const I2=parseFloat(document.getElementById('sl-I').value);
+  const P2=r2(R2*I2*I2);
+  ctx.fillStyle='#4a3020';
+  ctx.font='bold 12px "Courier Prime",monospace';
+  ctx.textAlign='center';
+  ctx.fillText(`P = ${fmt(P2)} W`, W/2, H-12);
+
+  // Indicatore temperatura (barra verticale a destra)
+  const barX=W-18, barY=20, barH=H-50, barW=10;
+  // sfondo barra
+  ctx.fillStyle='rgba(139,90,43,.2)';
+  ctx.strokeStyle='#8b5a2b';
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.roundRect(barX,barY,barW,barH,3); ctx.fill(); ctx.stroke();
+  // riempimento barra
+  const fillH=barH*heat;
+  if(fillH>0){
+    const barGrd=ctx.createLinearGradient(0,barY+barH,0,barY);
+    barGrd.addColorStop(0,'#4a90d9');
+    barGrd.addColorStop(0.4,'#f0a020');
+    barGrd.addColorStop(0.7,'#e03010');
+    barGrd.addColorStop(1,'#ffee44');
+    ctx.fillStyle=barGrd;
+    ctx.beginPath();
+    ctx.roundRect(barX,barY+barH-fillH,barW,fillH,3);
+    ctx.fill();
+  }
+  // tick P
+  ctx.fillStyle='#6d4a2a';
+  ctx.font='9px "Courier Prime",monospace';
+  ctx.textAlign='right';
+  ctx.fillText('MAX',barX-2,barY+8);
+  ctx.fillText('MIN',barX-2,barY+barH);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   AVVIO
+═══════════════════════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded',()=>{
+  newExercise();
+  updateViz();
+});
+</script>
+</body>
+</html>
